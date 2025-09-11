@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Room 1 - UI</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Room 1: UI sleuthing</h1>
+      <p>
+        A code is hidden in the DOM. Use your UI testing tool of choice to reveal it. When you
+        find it, enter the token below to proceed to Room 2.
+      </p>
+
+      <form id="room1-form">
+        <label for="token">Token from hidden element</label>
+        <input id="token" name="token" type="text" required />
+        <button type="submit">Validate</button>
+      </form>
+
+      <p id="result" role="status" aria-live="polite"></p>
+
+      <!-- Hidden element on purpose; use tools to read it -->
+      <div id="super-secret" data-testid="door-code-1" aria-hidden="true" style="display:none">
+        RED-2815
+      </div>
+
+      <p class="hint">
+        Hint: data-testid="door-code-1". You may also try <code>/api/room1/hint</code>.
+      </p>
+    </main>
+
+    <script>
+      const form = document.getElementById('room1-form');
+      const result = document.getElementById('result');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const token = document.getElementById('token').value.trim();
+        if (token === 'RED-2815') {
+          result.textContent = 'Great! Proceed to Room 2.';
+          window.location.href = `/room2.html?token=${encodeURIComponent(token)}`;
+        } else {
+          result.textContent = 'Nope. That token is not correct.';
+        }
+      });
+    </script>
+  </body>
+  </html>
+
+
