@@ -8,11 +8,17 @@
   </head>
   <body>
     <main>
+      <div class="door"></div>
       <h1>Room 1: UI sleuthing</h1>
       <p>
-        A code is hidden in the DOM. Use your UI testing tool of choice to reveal it. When you
-        find it, enter the token below to proceed to Room 2.
+        Multi-step:
       </p>
+      <ol>
+        <li>Find the hidden base token in the DOM.</li>
+        <li>Reveal a hidden CSS pseudo-element content on the button to get a suffix.</li>
+        <li>Fetch <code>/api/room1/fragment?i=3</code> for the last two digits.</li>
+      </ol>
+      <p>Assemble into the final token and submit below.</p>
 
       <form id="room1-form">
         <label for="token">Token from hidden element</label>
@@ -22,28 +28,64 @@
 
       <p id="result" role="status" aria-live="polite"></p>
 
-      <!-- Hidden element on purpose; use tools to read it -->
-      <div id="super-secret" data-testid="door-code-1" aria-hidden="true" style="display:none">
-        RED-2815
+      <!-- Hidden element placed 3 levels deep -->
+      <div id="layer-1" aria-hidden="true" style="display:none">
+        <div id="layer-2">
+          <div id="super-secret">
+            <span data-testid="door-code-1"></span>
+          </div>
+        </div>
       </div>
 
-      <p class="hint">
+      <p class="hint glow">
         Hint: data-testid="door-code-1". You may also try <code>/api/room1/hint</code>.
       </p>
+      <p><a href="/" class="btn">← Back to overview</a></p>
     </main>
 
     <script>
       const form = document.getElementById('room1-form');
       const result = document.getElementById('result');
+      const baseTokenEl = document.querySelector('[data-testid="door-code-1"]');
+
+      // Fetch dynamic token parts so UI matches randomized secrets
+      fetch('/api/room1/token')
+        .then((res) => res.json())
+        .then(({ baseToken, cssSuffix }) => {
+          // Put base token 3 levels deep in the DOM
+          if (baseTokenEl) baseTokenEl.textContent = baseToken;
+          // Inject a dynamic CSS rule to set the pseudo-element suffix
+          const style = document.createElement('style');
+          style.textContent = `button[type="submit"]::after{content:"${cssSuffix}";position:absolute;opacity:0}`;
+          document.head.appendChild(style);
+        })
+        .catch(() => {});
+
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const token = document.getElementById('token').value.trim();
-        if (token === 'RED-2815') {
-          result.textContent = 'Great! Proceed to Room 2.';
-          window.location.href = `/room2.html?token=${encodeURIComponent(token)}`;
-        } else {
-          result.textContent = 'Nope. That token is not correct.';
-        }
+        // Validate against the server so it always matches the randomized token
+        fetch('/api/room1/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token })
+        })
+          .then((res) => res.json())
+          .then(({ ok }) => {
+            if (ok) {
+              result.textContent = 'Great! Proceed to Room 2.';
+              // Mark Room 1 as completed in this session before navigating
+              fetch('/api/room/room1/complete', { method: 'POST' })
+                .finally(() => {
+                  window.location.href = `/room2.html?token=${encodeURIComponent(token)}`;
+                });
+            } else {
+              result.textContent = 'Nope. That token is not correct.';
+            }
+          })
+          .catch(() => {
+            result.textContent = 'Error validating token.';
+          });
       });
     </script>
   </body>
