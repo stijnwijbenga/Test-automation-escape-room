@@ -43,6 +43,16 @@
       <p><a href="/" class="btn">← Back to overview</a></p>
     </main>
 
+    <script src="/timer.js"></script>
+    <script>
+      // Guard: redirect to home if timer not started
+      (function(){
+        const hasDeadline = Boolean(Number(localStorage.getItem('escapeDeadlineEpochMs')||0));
+        if (!hasDeadline){
+          window.location.href = '/';
+        }
+      })();
+    </script>
     <script>
       const form = document.getElementById('room1-form');
       const result = document.getElementById('result');

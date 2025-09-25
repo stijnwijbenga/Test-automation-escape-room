@@ -15,14 +15,72 @@
         Everything runs locally.
       </p>
       <div class="divider"></div>
+      <p>
+        <button id="start-escape">Start Escape Room</button>
+      </p>
       <ol>
-        <li><a href="/room1.html">Room 1: UI sleuthing</a></li>
+        <li>
+          <a id="link-room1" href="/room1.html">Room 1: UI sleuthing</a>
+          <span id="room1-locked-hint" class="hint glow" style="margin-left:.5rem">(start timer to unlock)</span>
+        </li>
         <li><a href="/room2.html">Room 2: API gate</a></li>
         <li><a href="/room3.html">Room 3: SQL dig</a></li>
         <li><a href="/final.html">Final Door</a></li>
       </ol>
       <div class="chest"></div>
     </main>
+    <script src="/timer.js"></script>
+    <script>
+      (function(){
+        const startBtn = document.getElementById('start-escape');
+        const linkRoom1 = document.getElementById('link-room1');
+        const lockedHint = document.getElementById('room1-locked-hint');
+
+        function isStarted(){
+          return Boolean(Number(localStorage.getItem('escapeDeadlineEpochMs')||0));
+        }
+
+        function lockRoom1(){
+          if (!linkRoom1) return;
+          lockedHint.style.display = '';
+          linkRoom1.dataset.locked = '1';
+        }
+        function unlockRoom1(){
+          if (!linkRoom1) return;
+          lockedHint.style.display = 'none';
+          delete linkRoom1.dataset.locked;
+        }
+
+        linkRoom1.addEventListener('click', (e) => {
+          if (linkRoom1.dataset.locked === '1'){
+            e.preventDefault();
+            alert('Start the Escape Room timer first.');
+          }
+        });
+
+        function updateStartButton(){
+          if (isStarted()){
+            startBtn.disabled = true;
+            startBtn.textContent = 'Timer running';
+            unlockRoom1();
+          } else {
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start Escape Room';
+            lockRoom1();
+          }
+        }
+
+        startBtn.addEventListener('click', () => {
+          if (isStarted()) return; // single-use
+          if (window.EscapeTimer){
+            window.EscapeTimer.start(60);
+          }
+          updateStartButton();
+        });
+
+        updateStartButton();
+      })();
+    </script>
   </body>
   </html>
 

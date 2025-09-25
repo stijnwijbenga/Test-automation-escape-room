@@ -53,6 +53,7 @@
       <p><a href="/" class="btn">← Back to overview</a></p>
     </main>
 
+    <script src="/timer.js"></script>
     <script>
       const form = document.getElementById('final-form');
       const result = document.getElementById('result');
@@ -71,7 +72,8 @@
         const data = await resp.json();
         const svg = document.querySelector('.svg-door');
         if (data.ok) {
-          result.textContent = 'Door unlocked! 🗝️🎉';
+          const remaining = (window.EscapeTimer && window.EscapeTimer.stopAndGetRemaining()) || { formatted: '00:00' };
+          result.textContent = `time left: ${remaining.formatted}, congratulations`;
           svg.classList.add('open');
           // Add celebration effect
           setTimeout(() => {
