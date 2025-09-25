@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Final Door</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <svg class="svg-door" viewBox="0 0 220 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="woodgrain" x1="0" x2="1">
+            <stop offset="0%" stop-color="#3a2b23" />
+            <stop offset="100%" stop-color="#2f231c" />
+          </linearGradient>
+          <radialGradient id="knobgrad" cx="30%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#f0d37a" />
+            <stop offset="60%" stop-color="#c9a942" />
+            <stop offset="100%" stop-color="#7f6a2a" />
+          </radialGradient>
+        </defs>
+        <rect x="10" y="10" width="200" height="220" rx="8" class="door-frame"></rect>
+        <g class="leaf left">
+          <rect x="20" y="20" width="90" height="200" rx="4" class="leaf"></rect>
+          <circle cx="100" cy="120" r="5" class="knob"></circle>
+        </g>
+        <g class="leaf right">
+          <rect x="110" y="20" width="90" height="200" rx="4" class="leaf"></rect>
+          <circle cx="120" cy="120" r="5" class="knob"></circle>
+        </g>
+      </svg>
+      <h1>Final Door</h1>
+      <p>Provide all collected parts to unlock the final door.</p>
+
+      <form id="final-form">
+        <label for="token1">Room 1 token</label>
+        <input id="token1" name="token1" required />
+
+        <label for="code2">Room 2 code</label>
+        <input id="code2" name="code2" required />
+
+        <label for="code3">Room 3 code</label>
+        <input id="code3" name="code3" required />
+
+        
+
+        <button type="submit">Unlock</button>
+      </form>
+
+      <p id="result" role="status" aria-live="polite" class="glow"></p>
+
+      <p><a href="/" class="btn">← Back to overview</a></p>
+    </main>
+
+    <script>
+      const form = document.getElementById('final-form');
+      const result = document.getElementById('result');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const body = {
+          token1: document.getElementById('token1').value.trim(),
+          code2: document.getElementById('code2').value.trim(),
+          code3: document.getElementById('code3').value.trim()
+        };
+        const resp = await fetch('/api/final/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await resp.json();
+        const svg = document.querySelector('.svg-door');
+        if (data.ok) {
+          result.textContent = 'Door unlocked! 🗝️🎉';
+          svg.classList.add('open');
+          // Add celebration effect
+          setTimeout(() => {
+            result.style.animation = 'celebration 1s ease-in-out';
+          }, 500);
+        } else {
+          result.textContent = 'Not quite. Check parts: ' + JSON.stringify(data.details);
+          svg.classList.remove('open');
+        }
+      });
+    </script>
+  </body>
+  </html>
+
+

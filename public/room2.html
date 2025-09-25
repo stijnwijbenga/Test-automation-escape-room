@@ -8,21 +8,80 @@
   </head>
   <body>
     <main>
-      <h1>Room 2: API Gate</h1>
-      <p>
-        Call <code>/api/secret?token=&lt;token from room1&gt;</code> with header
-        <code>X-API-Key: octocat-42</code>. Use curl or your API client. If correct, you'll get
-        a code and link to Room 3.
-      </p>
-      <p class="hint">Hint: open the DevTools Network tab, or use curl.</p>
-      <pre id="cmd"></pre>
+      <div class="door"></div>
+      <h1>Room 2: API Maze</h1>
+      <p class="hint glow">💡 Tip: You might want to use Postman or another API client to make these requests easier!</p>
+      <p>Multi-step API puzzles:</p>
+      <ol>
+        <li><strong>Puzzle 1:</strong> GET <code>/api/room2/puzzle1</code> - Solve the challenge to get the base code (check response headers).</li>
+        <li><strong>Puzzle 2:</strong> GET <code>/api/room2/puzzle2</code> - Navigate the question maze by using each answer as the 'step' parameter for the next call.</li>
+        <li><strong>Puzzle 3:</strong> GET <code>/api/room2/puzzle3</code> - Decode the encrypted message to get the third part.</li>
+      </ol>
+      
+      <p class="hint glow">Hint: Start with <code>curl http://localhost:3000/api/room2/puzzle1</code> to begin the first puzzle.</p>
+      
+        <p class="hint glow">For Puzzle 2: Use each answer as the 'step' parameter. Example: if the answer is "put", call <code>/api/room2/puzzle2?step=put</code></p>
+      
+      <p>Once you have the secret code, enter it below:</p>
+      <form id="room2-form">
+        <label for="code">Secret Code from API</label>
+        <input id="code" name="code" type="text" required placeholder="Enter the secret code..." />
+        <div id="code-hint" class="hint-popup" style="display: none;">
+          Expected format: <code>COLORXXXX-YY-ZZ</code> (e.g., BLUE1234-56-78)
+        </div>
+        <button type="submit">Validate</button>
+      </form>
+      
+      <p id="result" role="status" aria-live="polite"></p>
+      <div class="chest"></div>
+      <p><a href="/" class="btn">← Back to overview</a></p>
     </main>
 
     <script>
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get('token') || 'RED-2815';
-      const cmd = `curl -H "X-API-Key: octocat-42" "http://localhost:3000/api/secret?token=${token}"`;
-      document.getElementById('cmd').textContent = cmd;
+      // Handle form submission
+      const form = document.getElementById('room2-form');
+      const result = document.getElementById('result');
+      const codeInput = document.getElementById('code');
+      const codeHint = document.getElementById('code-hint');
+      
+      // Show hint when user starts typing
+      codeInput.addEventListener('input', () => {
+        if (codeInput.value.length > 0) {
+          codeHint.style.display = 'block';
+        } else {
+          codeHint.style.display = 'none';
+        }
+      });
+      
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('code').value.trim();
+        
+        // Validate the code
+        fetch('/api/room2/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.ok) {
+            result.textContent = 'Great! Proceed to Room 3.';
+            // Mark Room 2 as completed
+            fetch('/api/room/room2/complete', { method: 'POST' })
+              .then(() => {
+                // Open the chest
+                const chest = document.querySelector('.chest');
+                if (chest) chest.classList.add('open');
+                setTimeout(() => {
+                  window.location.href = `/room3.html`;
+                }, 1000);
+              });
+          } else {
+            result.textContent = 'Nope. That code is not correct.';
+          }
+        });
+      });
     </script>
   </body>
   </html>

@@ -8,20 +8,86 @@
   </head>
   <body>
     <main>
-      <h1>Room 3: SQL Dig</h1>
-      <p>
-        The next code is stored in the local SQLite DB under table <code>secrets</code>. You can
-        use the CLI with <code>npm run db:cli</code> then run:
-      </p>
-      <pre>SELECT value FROM secrets WHERE name = 'door_code_3';</pre>
-      <p>
-        For a nudge, call <code>/api/room3/hint</code>.
-      </p>
-      <p>
-        Final step: there is also a Git clue hidden in the repo history. Find it to assemble the
-        final passphrase.
-      </p>
+      <div class="door"></div>
+      <h1>Room 3: Database Maze</h1>
+      <p>Navigate through a challenging database maze to find the secret code!</p>
+      
+      <div class="maze-instructions">
+        <h3>How to Navigate the Maze:</h3>
+        <ol>
+          <li><strong>Start:</strong> Call <code>GET /api/room3/maze</code> to begin</li>
+          <li><strong>Navigate:</strong> Use <code>GET /api/room3/maze?node=<node_id></code> (example: <code>/api/room3/maze?node=corridor_b</code> — do not include angle brackets)</li>
+          <li><strong>Explore:</strong> Follow the available paths (left, right, forward, back)</li>
+          <li><strong>Dead Ends:</strong> Watch out for dead ends - you'll need to backtrack!</li>
+          <li><strong>Find Items:</strong> Look for keys and other items that might help you</li>
+          <li><strong>Exit:</strong> Find the final chamber to get the secret code</li>
+        </ol>
+        
+        <p class="hint glow">💡 Tip: Use Postman, curl, or any API client to navigate the maze!</p>
+        <p class="hint glow">For a hint, call <code>GET /api/room3/hint</code></p>
+      </div>
+      
+      <p>Once you have the door code, enter it below:</p>
+      <form id="room3-form">
+        <label for="code">Secret Code from Maze</label>
+        <input id="code" name="code" type="text" required placeholder="Enter the door code..." />
+        <div id="code-hint" class="hint-popup" style="display: none;">
+          Expected format: <code>COLORXXXX-YY-ZZ</code> (e.g., BLUE4321-55-09)
+        </div>
+        <button type="submit">Validate</button>
+      </form>
+      
+      <p id="result" role="status" aria-live="polite"></p>
+      <div class="chest"></div>
+      <p><a href="/" class="btn">← Back to overview</a></p>
     </main>
+
+    <script>
+      // Handle form submission
+      const form = document.getElementById('room3-form');
+      const result = document.getElementById('result');
+      const codeInput = document.getElementById('code');
+      const codeHint = document.getElementById('code-hint');
+      
+      // Show hint when user starts typing
+      codeInput.addEventListener('input', () => {
+        if (codeInput.value.length > 0) {
+          codeHint.style.display = 'block';
+        } else {
+          codeHint.style.display = 'none';
+        }
+      });
+      
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('code').value.trim();
+        
+        // Validate the code
+        fetch('/api/room3/validate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.ok) {
+            result.textContent = 'Great! Proceed to the final door.';
+            // Mark Room 3 as completed
+            fetch('/api/room/room3/complete', { method: 'POST' })
+              .then(() => {
+                // Open the chest
+                const chest = document.querySelector('.chest');
+                if (chest) chest.classList.add('open');
+                setTimeout(() => {
+                  window.location.href = `/final.html`;
+                }, 1000);
+              });
+          } else {
+            result.textContent = 'Nope. That code is not correct.';
+          }
+        });
+      });
+    </script>
   </body>
   </html>
 
