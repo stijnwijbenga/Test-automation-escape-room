@@ -5,6 +5,8 @@ Welcome! This local escape room challenges test automation engineers to solve pu
 ### Requirements
 - Node.js 18–20 LTS (Intel/Apple Silicon)
 - npm
+- Postman
+- Docker 
 
 ### Setup
 1. Install dependencies:
@@ -50,7 +52,6 @@ If you see a dlopen error related to `sqlite3` on Intel Macs:
 - **Room 1 (UI)**: Find base token hidden 7 layers deep in DOM, inspect button pseudo-element for CSS suffix, fetch `/api/room1/fragment?i=3` for API fragment, assemble and submit.
 - **Room 2 (API Maze)**: Three separate API puzzles - GET `/api/room2/puzzle1` (check headers for base code), GET `/api/room2/puzzle2` (navigate question maze by using each answer as the 'step' parameter for the next call), GET `/api/room2/puzzle3` (decode base64 for third part), then enter the complete code in the form.
 - **Room 3 (SQL trail)**: Explore tables, query `clues` starting at `room3_start`, follow to `clue_a` then `clue_b`, query `secrets` for `door_code_3`, then enter the door code in the form.
-- **Git clue**: Hidden hint in git history (tags/branches may help). Inspect commits and deleted files.
 
 **Note**: Solutions are randomized on each `npm run seed` - check `secret.txt` for current values.
 
